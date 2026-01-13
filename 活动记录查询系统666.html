@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="format-detection" content="telephone=no">
+    <title>红十字活动记录查询</title>
+    <style>
+        /* 微信兼容性优化样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            font-size: 14px;
+            line-height: 1.5;
+            padding: 10px;
+        }
+        
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        header {
+            background-color: #c62828;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .subtitle {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            padding: 15px;
+        }
+        
+        .section {
+            background-color: white;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid #eee;
+        }
+        
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #c62828;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #c62828;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title i {
+            margin-right: 8px;
+        }
+        
+        .upload-area {
+            border: 2px dashed #c62828;
+            border-radius: 6px;
+            padding: 20px;
+            text-align: center;
+            background-color: #fff9f9;
+            margin-bottom: 15px;
+        }
+        
+        .upload-icon {
+            font-size: 24px;
+            color: #c62828;
+            margin-bottom: 10px;
+        }
+        
+        .upload-text {
+            font-size: 14px;
+            font-weight: 600;
+            color: #c62828;
+            margin-bottom: 5px;
+        }
+        
+        .upload-subtext {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .file-info {
+            background-color: #f8f9fa;
+            border-radius: 6px;
+            padding: 12px;
+            margin-top: 10px;
+            display: none;
+            border-left: 3px solid #c62828;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 5px;
+            color: #333;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            background-color: white;
+        }
+        
+        input:focus, select:focus {
+            border-color: #c62828;
+            outline: none;
+        }
+        
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: center;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        .btn-primary {
+            background-color: #c62828;
+            color: white;
+        }
+        
+        .btn-primary:active {
+            background-color: #a71c1c;
+        }
+        
+        .btn-secondary {
+            background-color: #f0f0f0;
+            color: #666;
+            border: 1px solid #ddd;
+        }
+        
+        .btn-secondary:active {
+            background-color: #e0e0e0;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .action-buttons .btn {
+            flex: 1;
+        }
+        
+        .stats-card {
+            background-color: #c62828;
+            color: white;
+            border-radius: 6px;
+            padding: 15px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        
+        .stats-title {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+        
+        .stats-value {
+            font-size: 24px;
+            font-weight: 700;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border: 1px solid #eee;
+            border-radius: 4px;
+        }
+        
+        table {
+            width: 100%;
+            min-width: 500px;
+            border-collapse: collapse;
+        }
+        
+        thead {
+            background-color: #c62828;
+            color: white;
+        }
+        
+        th {
+            padding: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: left;
+        }
+        
+        tbody tr {
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        tbody tr:nth-child(even) {
+            background-color: #fafafa;
+        }
+        
+        td {
+            padding: 10px;
+            font-size: 12px;
+        }
+        
+        .no-data {
+            text-align: center;
+            padding: 30px 15px;
+            color: #999;
+            font-style: italic;
+        }
+        
+        .instructions {
+            background-color: #f0f8ff;
+            border-radius: 6px;
+            padding: 12px;
+            margin-top: 15px;
+            border-left: 3px solid #1976d2;
+        }
+        
+        .instructions h3 {
+            font-size: 13px;
+            color: #1976d2;
+            margin-bottom: 8px;
+        }
+        
+        .instructions ul {
+            padding-left: 15px;
+            font-size: 11px;
+            color: #555;
+        }
+        
+        .instructions li {
+            margin-bottom: 3px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 15px;
+            color: #999;
+            font-size: 11px;
+            border-top: 1px solid #eee;
+        }
+        
+        .data-info {
+            background-color: #f0f9f0;
+            border-radius: 6px;
+            padding: 10px;
+            margin-bottom: 10px;
+            font-size: 12px;
+            border-left: 3px solid #4caf50;
+            display: none;
+        }
+        
+        /* 移动端优化 */
+        @media (max-width: 480px) {
+            body {
+                padding: 8px;
+            }
+            
+            .main-content {
+                padding: 10px;
+            }
+            
+            .section {
+                padding: 12px;
+            }
+        }
+        
+        /* 微信内滚动优化 */
+        .scroll-fix {
+            -webkit-overflow-scrolling: touch;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>红十字活动记录查询</h1>
+            <div class="subtitle">中山市红十字心理咨询志愿服务队</div>
+        </header>
+        
+        <div class="main-content">
+            <div class="section">
+                <div class="section-title">
+                    <i>📁</i> 数据导入
+                </div>
+                
+                <div class="upload-area" id="uploadTrigger">
+                    <div class="upload-icon">
+                        📤
+                    </div>
+                    <div class="upload-text">点击上传Excel文件</div>
+                    <div class="upload-subtext">支持 .xlsx, .xls 格式</div>
+                </div>
+                
+                <input type="file" id="fileInput" accept=".xlsx,.xls" style="display: none;">
+                
+                <div class="file-info" id="fileInfo">
+                    <div style="font-weight: 600; margin-bottom: 2px;" id="fileName">未选择文件</div>
+                    <div style="font-size: 11px; color: #666;" id="fileSize"></div>
+                </div>
+                
+                <div class="data-info" id="dataInfo">
+                    <span id="dataCount">0</span> 条活动记录已加载
+                </div>
+            </div>
+            
+            <div class="section">
+                <div class="section-title">
+                    <i>🔍</i> 查询条件
+                </div>
+                
+                <div class="form-group">
+                    <label for="nameInput">姓名查询</label>
+                    <input type="text" id="nameInput" placeholder="输入姓名 (模糊查询)">
+                </div>
+                
+                <div class="form-group">
+                    <label for="yearSelect">年份筛选</label>
+                    <select id="yearSelect">
+                        <option value="">全部年份 (2024-2026)</option>
+                        <option value="2024">2024年</option>
+                        <option value="2025">2025年</option>
+                        <option value="2026">2026年</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="monthSelect">月份筛选</label>
+                    <select id="monthSelect">
+                        <option value="">全部月份</option>
+                        <option value="1">1月</option>
+                        <option value="2">2月</option>
+                        <option value="3">3月</option>
+                        <option value="4">4月</option>
+                        <option value="5">5月</option>
+                        <option value="6">6月</option>
+                        <option value="7">7月</option>
+                        <option value="8">8月</option>
+                        <option value="9">9月</option>
+                        <option value="10">10月</option>
+                        <option value="11">11月</option>
+                        <option value="12">12月</option>
+                    </select>
+                </div>
+                
+                <button class="btn btn-primary" id="queryBtn">开始查询</button>
+                
+                <div class="action-buttons">
+                    <button class="btn btn-secondary" id="resetBtn">重置条件</button>
+                    <button class="btn btn-secondary" id="clearBtn">清除数据</button>
+                </div>
+                
+                <div class="instructions">
+                    <h3>操作说明</h3>
+                    <ul>
+                        <li><strong>姓名查询</strong>：查询该姓名参与的活动记录</li>
+                        <li><strong>年份筛选</strong>：选择2024、2025或2026年</li>
+                        <li><strong>月份筛选</strong>：选择1-12月</li>
+                        <li>可单独或组合使用查询条件</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="section">
+                <div class="section-title">
+                    <i>📋</i> 查询结果
+                </div>
+                
+                <div class="stats-card">
+                    <div class="stats-title">查询结果活动次数</div>
+                    <div class="stats-value" id="activityCount">0</div>
+                </div>
+                
+                <div class="table-container scroll-fix">
+                    <table id="resultsTable">
+                        <thead>
+                            <tr>
+                                <th width="50">#</th>
+                                <th width="70">年份</th>
+                                <th width="60">月份</th>
+                                <th width="90">日期</th>
+                                <th>活动名称</th>
+                                <th width="80">类型</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultsBody">
+                            <tr>
+                                <td colspan="6" class="no-data">
+                                    请先上传Excel文件，然后设置查询条件
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>© 2025 中山市红十字心理咨询志愿服务队</p>
+            <p>活动记录查询系统</p>
+        </footer>
+    </div>
+
+    <script>
+        // 微信浏览器兼容性检测
+        const isWeChat = /MicroMessenger/i.test(navigator.userAgent);
+        
+        if (isWeChat) {
+            // 微信浏览器提示
+            alert("提示：在微信中打开，部分功能可能受限\n建议复制链接到手机浏览器中打开以获得最佳体验");
+        }
+        
+        // 存储活动数据
+        let activityData = [];
+        let filteredData = [];
+        
+        // 文件上传处理
+        document.getElementById('uploadTrigger').addEventListener('click', function() {
+            document.getElementById('fileInput').click();
+        });
+        
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            // 显示文件信息
+            document.getElementById('fileName').textContent = file.name;
+            document.getElementById('fileSize').textContent = formatFileSize(file.size);
+            document.getElementById('fileInfo').style.display = 'block';
+            
+            // 微信浏览器中的特殊处理
+            if (isWeChat) {
+                alert("微信中文件处理可能较慢，请稍候...");
+            }
+            
+            // 读取Excel文件
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    // 创建简单的Excel解析
+                    const data = new Uint8Array(e.target.result);
+                    
+                    // 检查是否可以使用XLSX库
+                    if (typeof XLSX === 'undefined') {
+                        // 尝试加载XLSX库
+                        loadXLSXLibrary().then(() => {
+                            parseExcelData(data);
+                        }).catch(err => {
+                            alert("无法处理Excel文件，请使用手机浏览器打开");
+                            console.error(err);
+                        });
+                    } else {
+                        parseExcelData(data);
+                    }
+                    
+                } catch (error) {
+                    console.error("处理Excel文件时出错:", error);
+                    alert("处理Excel文件时出错，请确保文件格式正确");
+                }
+            };
+            
+            reader.readAsArrayBuffer(file);
+        });
+        
+        // 加载XLSX库
+        function loadXLSXLibrary() {
+            return new Promise((resolve, reject) => {
+                if (typeof XLSX !== 'undefined') {
+                    resolve();
+                    return;
+                }
+                
+                const script = document.createElement('script');
+                script.src = 'https://unpkg.com/xlsx/dist/xlsx.full.min.js';
+                script.onload = resolve;
+                script.onerror = reject;
+                document.head.appendChild(script);
+            });
+        }
+        
+        // 解析Excel数据
+        function parseExcelData(data) {
+            try {
+                const workbook = XLSX.read(data, { 
+                    type: 'array',
+                    cellDates: true,
+                    cellFormula: false
+                });
+                
+                const firstSheetName = workbook.SheetNames[0];
+                const worksheet = workbook.Sheets[firstSheetName];
+                
+                const jsonData = XLSX.utils.sheet_to_json(worksheet, { 
+                    header: 1,
+                    raw: false,
+                    defval: ''
+                });
+                
+                processExcelData(jsonData);
+                
+                document.getElementById('dataCount').textContent = activityData.length;
+                document.getElementById('dataInfo').style.display = 'block';
+                
+                filteredData = [...activityData];
+                renderResults();
+                
+                alert(`成功导入 ${activityData.length} 条活动记录`);
+                
+            } catch (error) {
+                console.error("解析Excel数据失败:", error);
+                alert("解析Excel数据失败，请检查文件格式");
+            }
+        }
+        
+        // 处理Excel数据
+        function processExcelData(data) {
+            activityData = [];
+            
+            // 简化版本的数据处理
+            for (let i = 0; i < data.length; i++) {
+                const row = data[i];
+                if (!row || row.length < 12) continue;
+                
+                // 简化处理：直接从Excel列获取数据
+                const serialNumber = row[1];
+                const year = parseInt(row[2]) || 0;
+                const month = parseInt(row[3]) || 0;
+                const dateValue = row[4];
+                const activityName = row[7] || "";
+                const activityType = row[11] || "";
+                const participants = row[10] || "";
+                
+                // 基本验证
+                if (!serialNumber || !year || year < 2024 || year > 2026 || !month || month < 1 || month > 12) {
+                    continue;
+                }
+                
+                activityData.push({
+                    id: serialNumber,
+                    year: year,
+                    month: month,
+                    date: dateValue,
+                    activityName: activityName,
+                    activityType: activityType,
+                    participants: participants
+                });
+            }
+        }
+        
+        // 格式化文件大小
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+        
+        // 查询按钮事件
+        document.getElementById('queryBtn').addEventListener('click', filterData);
+        
+        // 重置按钮事件
+        document.getElementById('resetBtn').addEventListener('click', function() {
+            document.getElementById('nameInput').value = '';
+            document.getElementById('yearSelect').value = '';
+            document.getElementById('monthSelect').value = '';
+            
+            filteredData = [...activityData];
+            renderResults();
+        });
+        
+        // 清除数据按钮事件
+        document.getElementById('clearBtn').addEventListener('click', function() {
+            if (confirm('确定要清除所有导入的数据吗？')) {
+                activityData = [];
+                filteredData = [];
+                document.getElementById('fileInfo').style.display = 'none';
+                document.getElementById('dataInfo').style.display = 'none';
+                document.getElementById('fileInput').value = '';
+                document.getElementById('fileName').textContent = '未选择文件';
+                document.getElementById('fileSize').textContent = '';
+                renderResults();
+            }
+        });
+        
+        // 过滤数据
+        function filterData() {
+            const name = document.getElementById('nameInput').value.trim();
+            const year = document.getElementById('yearSelect').value;
+            const month = document.getElementById('monthSelect').value;
+            
+            if (activityData.length === 0) {
+                alert('请先导入Excel数据文件');
+                return;
+            }
+            
+            filteredData = activityData.filter(item => {
+                if (name && (!item.participants || !item.participants.includes(name))) {
+                    return false;
+                }
+                
+                if (year && item.year != year) {
+                    return false;
+                }
+                
+                if (month && item.month != month) {
+                    return false;
+                }
+                
+                return true;
+            });
+            
+            renderResults();
+        }
+        
+        // 渲染结果
+        function renderResults() {
+            const resultsBody = document.getElementById('resultsBody');
+            const activityCount = document.getElementById('activityCount');
+            
+            activityCount.textContent = filteredData.length;
+            resultsBody.innerHTML = '';
+            
+            if (filteredData.length === 0) {
+                resultsBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="no-data">
+                            ${activityData.length === 0 ? '请先导入Excel数据文件' : '没有找到匹配的活动记录'}
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            filteredData.forEach(item => {
+                const row = document.createElement('tr');
+                
+                // 简化日期显示
+                let dateDisplay = item.date;
+                if (typeof item.date === 'number') {
+                    // 简单日期格式化
+                    const dateObj = new Date((item.date - 25569) * 86400 * 1000);
+                    if (!isNaN(dateObj.getTime())) {
+                        dateDisplay = (dateObj.getMonth() + 1) + '/' + dateObj.getDate();
+                    }
+                }
+                
+                row.innerHTML = `
+                    <td>${item.id}</td>
+                    <td>${item.year}</td>
+                    <td>${item.month}</td>
+                    <td>${dateDisplay}</td>
+                    <td>${item.activityName.substring(0, 20)}${item.activityName.length > 20 ? '...' : ''}</td>
+                    <td>${item.activityType}</td>
+                `;
+                
+                resultsBody.appendChild(row);
+            });
+        }
+        
+        // 加载示例数据
+        function loadSampleData() {
+            const sampleData = [
+                ['', 1, 2024, 12, '2024-12-19', '晚上', '2024年团建活动', '红十字会五楼培训室', 45, '欧丽华 袁菲 伍少娟', '活动'],
+                ['', 2, 2024, 12, '2024-12-20', '上午', '心理测评志愿服务培训', '中山市博爱医院心理科', 11, '陈银娣 曾令梅 李凌', '培训'],
+                ['', 3, 2024, 12, '2024-12-21', '上午', '心理测评志愿服务', '中山市博爱医院心理科', 3, '欧丽华 苏瑞冰 关泳涛', '服务'],
+                ['', 4, 2025, 1, '2025-01-02', '上午', '心理卫生中心座谈', '中山市心理卫生中心', 5, '袁菲 潘菁华 欧丽华', '服务'],
+                ['', 5, 2025, 1, '2025-01-06', '下午', '个案咨询志愿服务', '红十字会咨询室', 2, '袁菲 潘菁华', '服务'],
+                ['', 204, 2026, 12, '2026-12-12', '上午', '年终总结暨表彰大会', '中山体育馆', 68, '刘家明 谢永娇 肖朝双', '活动']
+            ];
+            
+            document.getElementById('fileName').textContent = '示例数据.xlsx';
+            document.getElementById('fileSize').textContent = '15.2 KB';
+            document.getElementById('fileInfo').style.display = 'block';
+            
+            processExcelData(sampleData);
+            document.getElementById('dataCount').textContent = activityData.length;
+            document.getElementById('dataInfo').style.display = 'block';
+            
+            filteredData = [...activityData];
+            renderResults();
+        }
+        
+        // 页面初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 微信中禁用部分高级功能
+            if (isWeChat) {
+                // 简化界面
+                document.querySelector('.instructions').innerHTML = `
+                    <h3>微信使用提示</h3>
+                    <ul>
+                        <li>建议复制链接到手机浏览器打开</li>
+                        <li>微信中文件处理可能较慢</li>
+                        <li>如需完整功能，请使用浏览器</li>
+                    </ul>
+                `;
+            }
+            
+            // 加载示例数据
+            setTimeout(loadSampleData, 300);
+        });
+    </script>
+</body>
+</html>
